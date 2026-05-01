@@ -1,0 +1,15 @@
+# 忽略系统与环境文件
+__pycache__/
+*.pyc
+.env
+.venv/
+venv/
+
+# 忽略量化相关的敏感数据与日志
+*.log
+*.csv
+*.db
+*.sqlite3
+data/
+secrets.json
+config.local.json
