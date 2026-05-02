@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>数学迷宫 - 计算与逻辑的探险</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="title">🧮 数学迷宫</h1>
+            <p class="subtitle">计算与逻辑的奇妙探险</p>
+        </header>
+
+        <div class="game-container" id="game-container" style="display: none;">
+            <div class="status-panel">
+                <div class="status-item">
+                    <span class="status-label">已走步数</span>
+                    <span class="status-value" id="steps">0</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">最优步数</span>
+                    <span class="status-value" id="optimal-steps">0</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">用时</span>
+                    <span class="status-value" id="timer">00:00</span>
+                </div>
+            </div>
+
+            <div class="control-bar">
+                <div class="difficulty-badge" id="difficulty-badge">
+                    <span id="difficulty-text">中等</span>
+                </div>
+                <div class="sound-toggle" id="sound-toggle" title="音效开关">
+                    <span id="sound-icon">🔊</span>
+                </div>
+            </div>
+
+            <div class="maze-container" id="maze-container">
+                <svg id="maze-svg" viewBox="0 0 300 300" class="maze-svg">
+                </svg>
+            </div>
+
+            <div class="question-modal" id="question-modal" style="display: none;">
+                <div class="modal-overlay" id="modal-overlay"></div>
+                <div class="modal-content">
+                    <div class="question-type" id="question-type">四则运算</div>
+                    <div class="question-text" id="question-text">10 + 20 = ?</div>
+                    <div class="answer-input-container">
+                        <input type="text" id="answer-input" class="answer-input" placeholder="输入你的答案..." autocomplete="off">
+                        <div class="input-actions">
+                            <button id="hint-btn" class="hint-btn" title="提示">?</button>
+                            <button id="submit-btn" class="submit-btn">提交</button>
+                        </div>
+                    </div>
+                    <div class="hint-display" id="hint-display" style="display: none;">
+                        <span class="hint-icon">💡</span>
+                        <span id="hint-text"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-controls">
+                <button id="restart-btn" class="btn btn-secondary">🔄 重新开始</button>
+            </div>
+        </div>
+
+        <div class="result-panel" id="result-panel" style="display: none;">
+            <div class="result-header">
+                <h2 class="result-title">🎉 恭喜通关！</h2>
+            </div>
+            
+            <div class="result-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">⭐</div>
+                    <div class="stat-value" id="final-score">100</div>
+                    <div class="stat-label">得分</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏱️</div>
+                    <div class="stat-value" id="final-time">00:30</div>
+                    <div class="stat-label">用时</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👣</div>
+                    <div class="stat-value" id="final-steps">8</div>
+                    <div class="stat-label">步数</div>
+                </div>
+            </div>
+
+            <div class="efficiency-bar">
+                <div class="efficiency-label">步数效率</div>
+                <div class="efficiency-track">
+                    <div class="efficiency-fill" id="efficiency-fill" style="width: 80%"></div>
+                </div>
+                <div class="efficiency-value" id="efficiency-value">80%</div>
+            </div>
+
+            <div class="new-achievements" id="new-achievements" style="display: none;">
+                <h3 class="section-title">🏆 获得新成就！</h3>
+                <div class="achievements-grid" id="new-achievements-grid">
+                </div>
+            </div>
+
+            <div class="result-controls">
+                <button id="play-again-btn" class="btn btn-primary btn-large">🔄 再来一局</button>
+            </div>
+        </div>
+
+        <div class="history-section" id="history-section">
+            <div class="history-header" id="history-header">
+                <span class="history-title">📚 游戏记录 & 成就</span>
+                <span class="history-toggle" id="history-toggle">▼</span>
+            </div>
+            <div class="history-content" id="history-content" style="display: none;">
+                <div class="records-summary" id="records-summary">
+                    <div class="record-item">
+                        <span class="record-label">最快完成</span>
+                        <span class="record-value" id="record-fastest">--:--</span>
+                    </div>
+                    <div class="record-item">
+                        <span class="record-label">最少步数</span>
+                        <span class="record-value" id="record-min-steps">--</span>
+                    </div>
+                    <div class="record-item">
+                        <span class="record-label">已完成</span>
+                        <span class="record-value" id="record-total">0</span>
+                        <span class="record-unit">局</span>
+                    </div>
+                </div>
+
+                <div class="achievements-section">
+                    <h3 class="section-title">🏆 成就徽章</h3>
+                    <div class="achievements-grid" id="achievements-grid">
+                    </div>
+                </div>
+
+                <div class="history-controls">
+                    <button id="clear-history-btn" class="btn btn-danger">🗑️ 清空记录</button>
+                </div>
+
+                <div class="history-list" id="history-list">
+                </div>
+            </div>
+        </div>
+
+        <div class="start-screen" id="start-screen">
+            <div class="start-content">
+                <div class="start-logo">
+                    <span class="logo-emoji">🧮</span>
+                </div>
+                <h2 class="start-title">数学迷宫</h2>
+                <p class="start-description">
+                    欢迎来到数学迷宫！<br>
+                    从左上角出发，点击相邻格子前进。<br>
+                    每一步都需要解答一道数学题。<br>
+                    目标是用最少的步数到达右下角终点！
+                </p>
+                
+                <div class="difficulty-selector">
+                    <div class="selector-label">选择难度：</div>
+                    <div class="difficulty-options">
+                        <button class="difficulty-option" data-difficulty="easy">
+                            <span class="diff-icon">🌱</span>
+                            <span class="diff-name">简单</span>
+                            <span class="diff-desc">加减乘法，100以内</span>
+                        </button>
+                        <button class="difficulty-option active" data-difficulty="medium">
+                            <span class="diff-icon">⚡</span>
+                            <span class="diff-name">中等</span>
+                            <span class="diff-desc">四则运算 + 分数 + 指数</span>
+                        </button>
+                        <button class="difficulty-option" data-difficulty="hard">
+                            <span class="diff-icon">🔥</span>
+                            <span class="diff-name">困难</span>
+                            <span class="diff-desc">小数 + 括号运算</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="start-controls">
+                    <button id="start-btn" class="btn btn-primary btn-large">🚀 开始探险</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="particles-container"></div>
+
+    <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+</body>
+</html>
